@@ -1,16 +1,22 @@
 ﻿using DalApi;
 using DO;
+using Tools;
+using System.Reflection;
 
 namespace DalList;
 
-/// <summary>
+
 /// מימוש פעולות CRUD על ישות התלמיד מול רשימת התלמידים ב-DataSource.
-/// </summary>
+
 internal class StudentImplementation : IStudent
 {
-    /// <inheritdoc/>
+  
     public int Create(Student item)
     {
+        LogManager.WritingToLog(
+         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
+         MethodBase.GetCurrentMethod()!.Name,
+         $"start creating student: {item}");
         if (DataSource.s_students.Any(s => s.Id == item.Id))
             throw new DalAlreadyExistsException($"Student with ID={item.Id} already exists");
 
@@ -20,7 +26,14 @@ internal class StudentImplementation : IStudent
             : item with { Id = Config.NextStudentId };
 
         DataSource.s_students.Add(newItem);
+        LogManager.WritingToLog(
+        MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
+        MethodBase.GetCurrentMethod()!.Name,
+        $"finished created student with ID={newItem.Id}");
+
         return newItem.Id;
+
+        
     }
 
    
@@ -32,19 +45,37 @@ internal class StudentImplementation : IStudent
    
     public void Update(Student item)
     {
+        LogManager.WritingToLog(
+         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
+         MethodBase.GetCurrentMethod()!.Name,
+         $"start updating student: {item}");
         if (!DataSource.s_students.Any(s => s.Id == item.Id))
             throw new DalDoesNotExistException($"Student with ID={item.Id} does not exist");
 
         DataSource.s_students.RemoveAll(s => s.Id == item.Id);
         DataSource.s_students.Add(item);
+
+        LogManager.WritingToLog(
+        MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
+        MethodBase.GetCurrentMethod()!.Name,
+        $"finished updated student with ID={item.Id}");
     }
 
     
     public void Delete(int id)
     {
+        LogManager.WritingToLog(
+         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
+         MethodBase.GetCurrentMethod()!.Name,
+         $"start deleting student: {id}");
         if (!DataSource.s_students.Any(s => s.Id == id))
             throw new DalDoesNotExistException($"Student with ID={id} does not exist");
 
         DataSource.s_students.RemoveAll(s => s.Id == id);
+
+        LogManager.WritingToLog(
+        MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
+        MethodBase.GetCurrentMethod()!.Name,
+        $"finished deleted student with ID={id}");
     }
 }
