@@ -10,7 +10,7 @@ namespace DalList;
 
 internal class StudentImplementation : IStudent
 {
-  
+
     public int Create(Student item)
     {
         LogManager.WritingToLog(
@@ -33,16 +33,16 @@ internal class StudentImplementation : IStudent
 
         return newItem.Id;
 
-        
+
     }
 
-   
+
     public Student? Read(int id) => DataSource.s_students.FirstOrDefault(s => s.Id == id);
 
-   
+
     public List<Student> ReadAll() => new(DataSource.s_students);
 
-   
+
     public void Update(Student item)
     {
         LogManager.WritingToLog(
@@ -52,8 +52,12 @@ internal class StudentImplementation : IStudent
         if (!DataSource.s_students.Any(s => s.Id == item.Id))
             throw new DalDoesNotExistException($"Student with ID={item.Id} does not exist");
 
-        DataSource.s_students.RemoveAll(s => s.Id == item.Id);
-        DataSource.s_students.Add(item);
+        var updated = DataSource.s_students
+                  .Select(a => a.Id == item.Id ? item : a)
+                  .ToList();
+
+        DataSource.s_students.Clear();
+        DataSource.s_students.AddRange(updated);
 
         LogManager.WritingToLog(
         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
@@ -61,7 +65,7 @@ internal class StudentImplementation : IStudent
         $"finished updated student with ID={item.Id}");
     }
 
-    
+
     public void Delete(int id)
     {
         LogManager.WritingToLog(
@@ -71,7 +75,9 @@ internal class StudentImplementation : IStudent
         if (!DataSource.s_students.Any(s => s.Id == id))
             throw new DalDoesNotExistException($"Student with ID={id} does not exist");
 
-        DataSource.s_students.RemoveAll(s => s.Id == id);
+        var keep = DataSource.s_students.Where(x => x.Id != id).ToList();
+        DataSource.s_students.Clear();
+        DataSource.s_students.AddRange(keep);
 
         LogManager.WritingToLog(
         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,

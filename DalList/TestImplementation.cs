@@ -49,10 +49,14 @@ internal class TestImplementation : ITest
         if (!DataSource.s_tests.Any(t => t.Id == item.Id))
             throw new DalDoesNotExistException($"Test with ID={item.Id} does not exist");
 
-        DataSource.s_tests.RemoveAll(t => t.Id == item.Id);
-        DataSource.s_tests.Add(item);
+        var updated = DataSource.s_tests                                
+                  .Select(a => a.Id == item.Id ? item : a)        
+                  .ToList();                                       
 
-         LogManager.WritingToLog(
+        DataSource.s_tests.Clear();                                      
+        DataSource.s_tests.AddRange(updated);                            
+
+        LogManager.WritingToLog(
          MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
          MethodBase.GetCurrentMethod()!.Name,
          $"finished updated test with ID={item.Id}");
@@ -69,7 +73,9 @@ internal class TestImplementation : ITest
         if (!DataSource.s_tests.Any(t => t.Id == id))
             throw new DalDoesNotExistException($"Test with ID={id} does not exist");
 
-        DataSource.s_tests.RemoveAll(t => t.Id == id);
+        var keep = DataSource.s_tests.Where(x => x.Id != id).ToList();
+        DataSource.s_tests.Clear();
+        DataSource.s_tests.AddRange(keep);
 
         LogManager.WritingToLog(
          MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,

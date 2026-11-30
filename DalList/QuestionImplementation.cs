@@ -53,8 +53,12 @@ internal class QuestionImplementation : IQuestion
         if (!DataSource.s_questions.Any(q => q.Id == item.Id))
             throw new DalDoesNotExistException($"Question with ID={item.Id} does not exist");
 
-        DataSource.s_questions.RemoveAll(q => q.Id == item.Id);
-        DataSource.s_questions.Add(item);
+        var updated = DataSource.s_questions                               
+                  .Select(a => a.Id == item.Id ? item : a)        
+                  .ToList();                                      
+
+        DataSource.s_questions.Clear();                                     
+        DataSource.s_questions.AddRange(updated);                            
 
         LogManager.WritingToLog(
         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
@@ -73,7 +77,9 @@ internal class QuestionImplementation : IQuestion
         if (!DataSource.s_questions.Any(q => q.Id == id))
             throw new DalDoesNotExistException($"Question with ID={id} does not exist");
 
-        DataSource.s_questions.RemoveAll(q => q.Id == id);
+        var keep = DataSource.s_questions.Where(x => x.Id != id).ToList();
+        DataSource.s_questions.Clear();
+        DataSource.s_questions.AddRange(keep);
 
         LogManager.WritingToLog(
         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,

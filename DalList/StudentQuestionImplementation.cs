@@ -11,9 +11,9 @@ namespace DalList;
 
 internal class StudentQuestionImplementation : IStudentQuestion
 {
-   
+
     /// לישות זו אין מזהה ייחודי משלה, ולכן המזהה המוחזר הוא האינדקס שלה ברשימה.
-    
+
     public int Create(StudentQuestion item)
     {
         LogManager.WritingToLog(
@@ -33,16 +33,16 @@ internal class StudentQuestionImplementation : IStudentQuestion
 
     }
 
-    
+
     public StudentQuestion? Read(int id) =>
         id >= 0 && id < DataSource.s_studentQuestions.Count
             ? DataSource.s_studentQuestions[id]
             : null;
 
-   
+
     public List<StudentQuestion> ReadAll() => new(DataSource.s_studentQuestions);
 
-   
+
     public void Update(StudentQuestion item)
     {
 
@@ -51,16 +51,27 @@ internal class StudentQuestionImplementation : IStudentQuestion
          MethodBase.GetCurrentMethod()!.Name,
          $"start updating student question: {item}");
 
-        int index = DataSource.s_studentQuestions.FindIndex(sq =>
+        // הבדיקה — נשארת כמו שהיא (FindIndex)
+        bool exists = DataSource.s_studentQuestions.Any(sq =>
             sq.StudentId == item.StudentId &&
             sq.TestId == item.TestId &&
             sq.QuestionId == item.QuestionId);
 
-        if (index == -1)
+        if (!exists)
             throw new DalDoesNotExistException(
                 $"StudentQuestion for Student={item.StudentId}, Test={item.TestId}, Question={item.QuestionId} does not exist");
 
-        DataSource.s_studentQuestions[index] = item;
+        // ההחלפה — עם LINQ
+        var updated = DataSource.s_studentQuestions
+                        .Select(sq =>
+                (sq.StudentId == item.StudentId &&
+                 sq.TestId == item.TestId &&
+                 sq.QuestionId == item.QuestionId)
+                    ? item
+                    : sq)
+                    .ToList();
+        DataSource.s_studentQuestions.Clear();
+        DataSource.s_studentQuestions.AddRange(updated);
 
         LogManager.WritingToLog(
         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
@@ -68,7 +79,11 @@ internal class StudentQuestionImplementation : IStudentQuestion
         $"finished updated student question with ID={item.QuestionId}");
     }
 
-   
+
+    /*ההמרה ל-LINQ עם Where מתאימה לישות שיש לה שדה Id — מסננים לפי הערך שלו. ל-
+     StudentQuestion אין שדה כזה; המזהה שלה הוא האינדקס, ולכן ההסרה מתבצעת לפי מיקום
+    עם RemoveAt. ה-Where כאן היה מנסה לגשת לשדה שלא קיים — ולכן גם לא עבר 
+    קומפילציה.*/
     public void Delete(int id)
     {
 

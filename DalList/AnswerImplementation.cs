@@ -34,7 +34,10 @@ internal class AnswerImplementation : IAnswer
 
     public Answer? Read(int id) => DataSource.s_answers.FirstOrDefault(a => a.Id == id);
 
-    public List<Answer> ReadAll() => new(DataSource.s_answers);
+    public List<Answer> ReadAll(Func<Answer, bool>? filter = null) =>
+          filter == null
+               ? DataSource.s_answers.ToList()
+               : DataSource.s_answers.Where(filter).ToList();
 
     public void Update(Answer item)
     {
@@ -46,8 +49,12 @@ internal class AnswerImplementation : IAnswer
         if (!DataSource.s_answers.Any(a => a.Id == item.Id))
             throw new DalDoesNotExistException($"Answer with ID={item.Id} does not exist");
 
-        DataSource.s_answers.RemoveAll(a => a.Id == item.Id);
-        DataSource.s_answers.Add(item);
+        var updated = DataSource.s_answers                                
+                  .Select(a => a.Id == item.Id ? item : a)        
+                  .ToList();                                       
+
+        DataSource.s_answers.Clear();                                      
+        DataSource.s_answers.AddRange(updated);                            
 
         LogManager.WritingToLog(
         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
@@ -64,7 +71,9 @@ internal class AnswerImplementation : IAnswer
         if (!DataSource.s_answers.Any(a => a.Id == id))
             throw new DalDoesNotExistException($"Answer with ID={id} does not exist");
 
-        DataSource.s_answers.RemoveAll(a => a.Id == id);
+        var keep = DataSource.s_answers.Where(x => x.Id != id).ToList();
+        DataSource.s_answers.Clear();
+        DataSource.s_answers.AddRange(keep);
 
         LogManager.WritingToLog(
         MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
