@@ -1,6 +1,8 @@
 ﻿using DalApi;
 using DalTest;
 using DO;
+using System.Reflection;
+using Tools;
 
 IDal s_dal = new DalList.DalList();
 
@@ -11,6 +13,12 @@ try
 catch (Exception ex)
 {
     Console.WriteLine(ex.Message);
+
+    LogManager.WritingToLog(
+        MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
+        MethodBase.GetCurrentMethod()!.Name,
+        ex.Message);
+
     return;
 }
 
@@ -24,6 +32,7 @@ do
 3. Answer
 4. StudentQuestion
 5. Test
+6. Clean log folder
 0. Exit");
 
     try
@@ -38,6 +47,7 @@ do
             case 3: testAnswer(s_dal.Answer); break;
             case 4: testStudentQuestion(s_dal.StudentQuestion); break;
             case 5: testTest(s_dal.Test); break;
+            case 6: LogManager.CleanOldLogs(); break;
             case 0: break;
             default: throw new ArgumentOutOfRangeException(nameof(choice), "No such option.");
         }
@@ -45,6 +55,11 @@ do
     catch (Exception ex)
     {
         Console.WriteLine(ex.Message);
+
+        LogManager.WritingToLog(
+        MethodBase.GetCurrentMethod()!.DeclaringType!.FullName!,
+        MethodBase.GetCurrentMethod()!.Name,
+        ex.Message);
     }
 } while (choice != 0);
 
