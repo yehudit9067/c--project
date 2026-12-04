@@ -13,7 +13,7 @@ public static class Initialization
     /// יוצר נתוני דוגמה לכל הישויות. יש לקרוא לפני כל שימוש ב-DAL.
     public static void Initialize()
     {
-        s_dal = new DalList.DalList();
+        s_dal = DalApi.Factory.Get;
 
         createStudents();
         createTests();

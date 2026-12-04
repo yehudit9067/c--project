@@ -12,8 +12,7 @@ public static class LogManager
     // בונה את הנתיב המלא: .../Logs/yyyy-MM-dd.log
     private static string BuildLogPath()
     {
-        string monthFolder = DateTime.Now.ToString("yyyy-MM");
-        string folder = Path.Combine(AppContext.BaseDirectory, "Log", monthFolder);
+        string folder = Path.Combine(AppContext.BaseDirectory, "Logs");
         Directory.CreateDirectory(folder);
 
         string fileName = $"{DateTime.Now:yyyy-MM-dd}{LogSuffix}";
@@ -31,20 +30,16 @@ public static class LogManager
 
     public static void CleanOldLogs()
     {
-        string root = Path.Combine(AppContext.BaseDirectory, "Log");
+        string root = Path.Combine(AppContext.BaseDirectory, "Logs");
         if (!Directory.Exists(root))
         {
             return;
         }
         DateTime threshold = DateTime.Now.AddMonths(-2);
-
-
-
-
         foreach (string dir in Directory.GetDirectories(root))
         {
             DateTime dirDate;
-            if (!DateTime.TryParseExact(Path.GetFileName(dir), "yyyy-MM",
+            if (!DateTime.TryParseExact(Path.GetFileName(dir), "yyyy-MM-dd",
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out dirDate))
             {
                 dirDate = Directory.GetLastWriteTime(dir);
@@ -67,6 +62,19 @@ public static class LogManager
 
         }
 
+        foreach (string file in Directory.GetFiles(root, "*.log"))
+        {
+            if (File.GetLastWriteTime(file) < threshold)
+            {
+                try { File.Delete(file); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    Console.WriteLine($"לא ניתן למחוק{file}: {ex.Message}");
+                }
+
+
+            }
+        }
 
 
     }
